@@ -12,12 +12,18 @@ df = pd.read_csv(a.test)
 X_test, Y_test = df.drop(columns="serum_creatinine"), df["serum_creatinine"]
 model = joblib.load(a.model)
 pred = model.predict(X_test)
+
+mae = round(float(mean_absolute_error(Y_test, pred)), 4)
+mse = round(float(mean_squared_error(Y_test, pred)), 4)
+r2 = round(float(r2_score(Y_test, pred)), 4)
 metrics = {
-    "model": a.model,
     "mae": round(float(mean_absolute_error(Y_test, pred)), 4),
     "mse": round(float(mean_squared_error(Y_test, pred)), 4),
     "r2": round(float(r2_score(Y_test, pred)), 4),
 }
 pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
 pathlib.Path(a.out).write_text(json.dumps(metrics, indent=2))
+
+json.dump(metrics, open("metrics.json", "w"), indent=2)
+
 print(f"[evaluate] {metrics} -> {a.out}")

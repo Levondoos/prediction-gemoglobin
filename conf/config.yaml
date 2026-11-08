@@ -1,0 +1,5 @@
+defaults:
+  - model: mid
+  - _self_
+
+seed: 42

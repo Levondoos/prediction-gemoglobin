@@ -1,0 +1,29 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - data/raw/dataset.csv
+    - src/prepare.py
+    outs:
+    - data/processed
+  train:
+    cmd: python src/train.py
+    deps:
+    - src/train.py
+    - data/processed
+    params:
+    - model.n_estimators
+    - model.max_depth
+    - model.learning_rate
+    - seed
+    outs:
+    - models/model.joblib
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - data/processed
+    - models/model.joblib
+    - src/evaluate.py
+    metrics:
+    - metrics.json:
+        cache: false
