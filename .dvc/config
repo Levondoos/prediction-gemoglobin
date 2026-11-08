@@ -1,0 +1,4 @@
+[core]
+    remote = myremot
+['remote "myremot"']
+    url = /home/lev/Documents/1_practice/storage
