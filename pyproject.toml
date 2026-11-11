@@ -16,6 +16,9 @@ dependencies = [
     "pandas>=3.0.6",
     "pathlib>=1.0.1",
     "scikit-learn>=1.9.1",
+    "setuptools<82",
+    "tensorboard==2.20.0",
+    "tensorboardx>=2.6.5",
     "xgboost>=3.4.1",
 ]
 

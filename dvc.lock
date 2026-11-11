@@ -27,19 +27,19 @@ stages:
       nfiles: 2
     - path: src/train.py
       hash: md5
-      md5: 352e65855b168e68f04db150e9917c8c
-      size: 1126
+      md5: c6ed5be5e6f9e47505e0766acf895bbc
+      size: 1226
     params:
       params.yaml:
         model.learning_rate: 0.05
-        model.max_depth: 3
-        model.n_estimators: 100
+        model.max_depth: 4
+        model.n_estimators: 150
         seed: 42
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: ba46aa72ebe44e1ebbddb630e7b6771c
-      size: 126003
+      md5: fdc66a6ba0194a3e6c2dc229dbc96d7e
+      size: 246420
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -50,14 +50,17 @@ stages:
       nfiles: 2
     - path: models/model.joblib
       hash: md5
-      md5: ba46aa72ebe44e1ebbddb630e7b6771c
-      size: 126003
+      md5: fdc66a6ba0194a3e6c2dc229dbc96d7e
+      size: 246420
     - path: src/evaluate.py
       hash: md5
-      md5: d7a689d509eee6296399340b40a94ba1
-      size: 1094
+      md5: a58338bc8684106dcb1fe63780142f58
+      size: 1511
+    params:
+      params.yaml:
+        exp_name: experiment1
     outs:
     - path: metrics.json
       hash: md5
-      md5: 2ebf1b0d4290d186eb1dce0d77f44334
-      size: 51
+      md5: 3c73c5c4ac1424b07cf107696d2f37c3
+      size: 52

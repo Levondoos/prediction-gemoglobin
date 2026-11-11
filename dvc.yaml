@@ -24,6 +24,8 @@ stages:
     - data/processed
     - models/model.joblib
     - src/evaluate.py
+    params:
+    - exp_name
     metrics:
     - metrics.json:
         cache: false
