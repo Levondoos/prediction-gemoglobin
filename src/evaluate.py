@@ -3,6 +3,9 @@ import joblib, pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from tensorboardX import SummaryWriter
 from omegaconf import OmegaConf
+import log_config
+import logging
+import sys
 
 p = argparse.ArgumentParser()
 p.add_argument("--model", default="models/model.joblib")
@@ -10,10 +13,22 @@ p.add_argument("--test", default="data/processed/test.csv")
 p.add_argument("--out", default="reports/metrics.json")
 a = p.parse_args()
 
-df = pd.read_csv(a.test)
+logger = logging.getLogger("[evaluate.py]")
+
+try:
+    df = pd.read_csv(a.test)
+except Exception as e:
+    logger.error(f"Не получилось открыть файл {a.test}: {e}")
+    sys.exit(1)
+
 X_test, Y_test = df.drop(columns="serum_creatinine"), df["serum_creatinine"]
 
-model = joblib.load(a.model)
+try:
+    model = joblib.load(a.model)
+except Exception as e:
+    logger.error(f"Не получилось загрузить модель {a.model}: {e}")
+    sys.exit(1)
+
 pred = model.predict(X_test)
 
 metrics = {
@@ -22,9 +37,11 @@ metrics = {
     "r2": round(float(r2_score(Y_test, pred)), 4),
 }
 
-json.dump(metrics, open("metrics.json", "w"), indent=2)
+logger.info(f"Метрики модели: {metrics}")
+if metrics["r2"] <= 0.5:
+    logger.warning(f"Метрика R2 полученной модели меньше 0.5 ({metrics["r2"]})")
 
-print(f"[evaluate] {metrics} -> {a.out}")
+json.dump(metrics, open("metrics.json", "w"), indent=2)
 
 #Сохранение в tensorboard
 def flatten_dict(d, parent_key='', sep='.'):
@@ -42,6 +59,5 @@ hparams = OmegaConf.to_container(cfg, resolve=True)
 hparams_flat = flatten_dict(hparams )
 
 writer = SummaryWriter('runs/'+cfg.exp_name)
-print(f"[train] {hparams_flat}")
 writer.add_hparams(hparams_flat, metrics)
 writer.close()

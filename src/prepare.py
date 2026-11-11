@@ -4,12 +4,24 @@ import argparse, pathlib
 from sklearn.preprocessing import LabelEncoder
 from sklearn.preprocessing import MinMaxScaler,StandardScaler
 
+import log_config
+import logging
+import sys
+
 p = argparse.ArgumentParser()
 p.add_argument("--input", default="data/raw/dataset.csv")
 p.add_argument("--outdir", default="data/processed")
 a = p.parse_args()
 
-df = pd.read_csv(a.input)
+logger = logging.getLogger("[prepare.py]")
+
+logger.info("Начало процесса составления выборок")
+
+try:
+    df = pd.read_csv(a.input)
+except Exception as e:
+    logger.error(f"Не получилось открыть файл {a.input}: {e}")
+    sys.exit(1)
 
 df = df[['age', 'al', 'bu', 'sg', 'appet', 'ane', 'sc', 'classification']]
 df.columns = ['age', 'albumin', 'blood_urea', 'specific_gravity', 'appetite', 'aanemia', 'serum_creatinine','class']
@@ -74,3 +86,4 @@ train = df_ob[net:]
 outdir = pathlib.Path(a.outdir); outdir.mkdir(parents=True, exist_ok=True)
 train.to_csv(outdir / "train.csv", index=False)
 test.to_csv(outdir / "test.csv", index=False)
+logger.info(f"Выборки успешно сохранены в {a.outdir}")

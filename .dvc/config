@@ -1,4 +1,6 @@
 [core]
     remote = myremot
+[hydra]
+    enabled = True
 ['remote "myremot"']
     url = /home/lev/Documents/1_practice/storage
