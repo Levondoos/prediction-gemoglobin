@@ -15,6 +15,7 @@ dependencies = [
     "kagglehub[pandas-datasets]>=0.1",
     "pandas>=3.0.6",
     "pathlib>=1.0.1",
+    "pre-commit>=4.7.0",
     "scikit-learn>=1.9.1",
     "setuptools<82",
     "tensorboard==2.20.0",
@@ -28,3 +29,45 @@ environment = "environment:main"
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff==0.16.9",
+]
+
+#настройка ruff
+[tool.ruff]
+line-length = 88          # как в black
+target-version = "py312"  # какой синтаксис разрешён (влияет на правила UP)
+extend-exclude = [
+    "src/environment/",
+]
+
+[tool.ruff.lint]
+# В Ruff >= 0.16 по умолчанию уже включено ~400 правил (F, B, I, UP, SIM, RUF...).
+# Добавляем то, что важно именно для ML-проекта:
+extend-select = [
+    "E", "W",  # pycodestyle целиком: сравнение с None (E711), имена l/O/I (E741)
+    "F",       # Pyflakes целиком: import * (F403, F405)
+    "B",       # flake8-bugbear целиком: zip без strict (B905)
+    "N",       # pep8-naming: соглашения об именах
+    "PD",      # pandas-vet: inplace=True, .values и т. п.
+    "NPY",     # NumPy: устаревший np.random.seed
+    "S",       # flake8-bandit: пароли в коде, pickle, eval
+    "PTH",     # pathlib вместо os.path и open()
+    "T20",     # print вместо logging
+]
+ignore = [
+    "E501",    # длину строк контролирует форматтер
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]           # assert в тестах — норма
+"notebooks/**" = ["T201"]       # print в ноутбуках — норма
+
+[tool.ruff.lint.pep8-naming]
+extend-ignore-names = ["X", "X_*"]   # ML-конвенция: X, X_train, X_test
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true    # форматировать примеры кода в docstring
