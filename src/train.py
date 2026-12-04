@@ -2,7 +2,6 @@ import argparse
 import logging
 import pathlib
 import sys
-import time
 
 import joblib
 import pandas as pd
@@ -31,11 +30,9 @@ except (FileNotFoundError, PermissionError, OSError) as e:
     logger.error(f"Не получилось открыть файл {a.train}: {e}")
     sys.exit(1)
 
-X_train, Y_train = df.drop(columns="serum_creatinine"), df["serum_creatinine"]
+X_train, Y_train = df.drop(columns="haemoglobin"), df["haemoglobin"]
 
 cfg = OmegaConf.load("params.yaml")
-
-t0 = time.time()
 
 xgbb = xgb.XGBRegressor(
     n_estimators=cfg.model.n_estimators,
@@ -46,7 +43,9 @@ xgbb = xgb.XGBRegressor(
 xgbb.fit(X_train, Y_train)
 
 pathlib.Path(a.model_out).parent.mkdir(parents=True, exist_ok=True)
-joblib.dump(xgbb, a.model_out)
+
+payload = {"model": xgbb, "feature_names": X_train.columns}
+joblib.dump(payload, a.model_out)
 
 hparams = OmegaConf.to_container(cfg, resolve=True)
 logger.info(f"Обучена модель с гиперпараметрами: {hparams}")

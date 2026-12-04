@@ -26,10 +26,11 @@ except (FileNotFoundError, PermissionError, OSError) as e:
     logger.error(f"Не получилось открыть файл {a.test}: {e}")
     sys.exit(1)
 
-X_test, Y_test = df.drop(columns="serum_creatinine"), df["serum_creatinine"]
+X_test, Y_test = df.drop(columns="haemoglobin"), df["haemoglobin"]
 
 try:
-    model = joblib.load(a.model)
+    payload = joblib.load(a.model)
+    model = payload["model"]
 except (FileNotFoundError, PermissionError, OSError) as e:
     logger.error(f"Не получилось загрузить модель {a.model}: {e}")
     sys.exit(1)

@@ -1,5 +1,5 @@
 defaults:
   - model: mid
   - _self_
-
+exp_name: "experiment1"
 seed: 42

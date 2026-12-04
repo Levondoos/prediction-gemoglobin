@@ -1,3 +1,4 @@
-n_estimators: 100
+name: "exp"
+n_estimators: 70
 max_depth: 3
-learning_rate: 0.02
+learning_rate: 0.03

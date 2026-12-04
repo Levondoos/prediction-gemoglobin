@@ -9,58 +9,58 @@ stages:
       size: 48551
     - path: src/prepare.py
       hash: md5
-      md5: 46bec66bcd89412d2c7f14cf13aa4f3b
-      size: 3131
+      md5: d0ec0d9ef4c449cda97b1253f62711b7
+      size: 3481
     outs:
     - path: data/processed
       hash: md5
-      md5: 2d95eef572fe2ba20dd832b3fb560ba8.dir
-      size: 29479
+      md5: fad323523d7288ecb399cf882a8c7c2c.dir
+      size: 9066
       nfiles: 2
   train:
     cmd: python src/train.py
     deps:
     - path: data/processed
       hash: md5
-      md5: 2d95eef572fe2ba20dd832b3fb560ba8.dir
-      size: 29479
+      md5: fad323523d7288ecb399cf882a8c7c2c.dir
+      size: 9066
       nfiles: 2
     - path: src/train.py
       hash: md5
-      md5: 55785e521ae5067dbdfae1ab0a8aa54b
-      size: 1482
+      md5: a3f54d88ad36bd30c8def042dbf9fbf9
+      size: 1574
     params:
       params.yaml:
-        model.learning_rate: 0.05
-        model.max_depth: 1
-        model.n_estimators: 10
+        model.learning_rate: 0.03
+        model.max_depth: 3
+        model.n_estimators: 70
         seed: 42
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: f3cf506c239b4aa97a57d894a33a366e
-      size: 18780
+      md5: 19f435b321fd12517a513c6b54a49ad1
+      size: 92109
   evaluate:
     cmd: python src/evaluate.py
     deps:
     - path: data/processed
       hash: md5
-      md5: 2d95eef572fe2ba20dd832b3fb560ba8.dir
-      size: 29479
+      md5: fad323523d7288ecb399cf882a8c7c2c.dir
+      size: 9066
       nfiles: 2
     - path: models/model.joblib
       hash: md5
-      md5: f3cf506c239b4aa97a57d894a33a366e
-      size: 18780
+      md5: 19f435b321fd12517a513c6b54a49ad1
+      size: 92109
     - path: src/evaluate.py
       hash: md5
-      md5: f2db338b048d40c9b0e108a9edecc3d4
-      size: 1992
+      md5: e3007affbddddc68569f7b0c0fcb9d9d
+      size: 2194
     params:
       params.yaml:
         exp_name: experiment1
     outs:
     - path: metrics.json
       hash: md5
-      md5: 886d7d888a85b2471c43c0b39a265e18
+      md5: e7499f8fa1ac94da23c08fb4c9689625
       size: 52

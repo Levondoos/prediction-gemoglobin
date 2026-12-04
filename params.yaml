@@ -1,7 +1,7 @@
 model:
   name: exp
-  n_estimators: 10
-  max_depth: 1
-  learning_rate: 0.05
+  n_estimators: 70
+  max_depth: 3
+  learning_rate: 0.03
 exp_name: experiment1
 seed: 42
