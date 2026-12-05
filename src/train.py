@@ -32,6 +32,19 @@ except (FileNotFoundError, PermissionError, OSError) as e:
 
 X_train, Y_train = df.drop(columns="haemoglobin"), df["haemoglobin"]
 
+# категориальные признаки (yes/no, good/poor, present/notpresent) -> бинарные числа
+binary_maps = {
+    "pus_cell_clumps": {"notpresent": 0, "present": 1},
+    "hypertension": {"no": 0, "yes": 1},
+    "diabetes_mellitus": {"no": 0, "yes": 1},
+    "appetite": {"good": 0, "poor": 1},
+    "aanemia": {"no": 0, "yes": 1},
+}
+for col, mapping in binary_maps.items():
+    if col in X_train.columns:
+        X_train[col] = X_train[col].map(mapping).fillna(X_train[col])
+        X_train[col] = pd.to_numeric(X_train[col], errors="coerce").fillna(0)
+
 cfg = OmegaConf.load("params.yaml")
 
 xgbb = xgb.XGBRegressor(
