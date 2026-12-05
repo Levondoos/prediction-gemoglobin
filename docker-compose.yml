@@ -1,0 +1,41 @@
+# Многокомпонентное ML-приложение: REST API (FastAPI) + веб-интерфейс (Streamlit)
+# Запуск:  docker compose up --build
+services:
+  ml-api:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    image: ml-hemo-api:latest
+    container_name: ml-hemo-api
+    environment:
+      # Конфигурация приложения через переменные окружения
+      MODEL_PATH: models/model.joblib
+      SCALER_PATH: models/scaler.joblib
+      PORT: "8000"
+    ports:
+      - "8000:8000"          # проброс порта API на хост
+    networks:
+      - ml-net
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    image: ml-hemo-ui:latest
+    container_name: ml-hemo-ui
+    environment:
+      # Взаимодействие контейнеров по имени сервиса внутри сети ml-net
+      API_URL: http://ml-api:8000
+      PORT: "8501"
+    ports:
+      - "8501:8501"          # проброс порта Streamlit на хост
+    depends_on:
+      - ml-api
+    networks:
+      - ml-net
+    restart: unless-stopped
+
+networks:
+  ml-net:
+    driver: bridge

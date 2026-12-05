@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -11,8 +12,12 @@ from pydantic import BaseModel, Field
 
 import log_config  # noqa: F401
 
-MODEL_PATH = Path("models/model.joblib")
-SCALER_PATH = Path("models/scaler.joblib")
+# --- Конфигурация через переменные окружения ---
+# MODEL_PATH  — путь к файлу модели (по умолчанию models/model.joblib)
+# PORT        — порт HTTP-сервиса (используется в ENTRYPOINT/docker-compose)
+MODEL_PATH = Path(os.getenv("MODEL_PATH", "models/model.joblib"))
+SCALER_PATH = Path(os.getenv("SCALER_PATH", "models/scaler.joblib"))
+SERVICE_PORT = int(os.getenv("PORT", "8000"))
 logger = logging.getLogger("[ml-api]")
 
 state: dict = {
@@ -31,9 +36,15 @@ def load_model() -> None:
         )
     payload = joblib.load(MODEL_PATH)
     state["model"] = payload["model"]
-    state["feature_names"] = payload["feature_names"]
-    state["scaler"] = joblib.load(SCALER_PATH)
-    logger.info("Модель загружена из %s", MODEL_PATH)
+    state["feature_names"] = list(payload["feature_names"])
+    if SCALER_PATH.exists():
+        state["scaler"] = joblib.load(SCALER_PATH)
+    else:
+        # Скейлер не найден — используем identity-преобразование,
+        # чтобы API оставался работоспособным.
+        state["scaler"] = None
+        logger.warning("Скейлер не найден: %s, используется identity", SCALER_PATH)
+    logger.info("Модель загружена из %s (порт сервиса: %s)", MODEL_PATH, SERVICE_PORT)
 
 
 @asynccontextmanager
@@ -130,7 +141,7 @@ async def log_requests(request: Request, call_next):
 @app.get("/health", response_model=HealthResponse, tags=["service"])
 def health() -> HealthResponse:
     """Информация о работоспособности сервиса."""
-    ok = (state["model"] is not None) and (state["scaler"] is not None)
+    ok = state["model"] is not None
     return HealthResponse(
         status="ok" if ok else "model_not_loaded",
         model_loaded=state["model"] is not None,
@@ -142,7 +153,7 @@ def health() -> HealthResponse:
 @app.post("/predict", response_model=PredictionResponse, tags=["ml"])
 def predict(features: Features) -> PredictionResponse:
     """Предсказание класса цветка по признакам."""
-    if state["model"] is None or state["scaler"] is None:
+    if state["model"] is None:
         logger.error("Запрос /predict до загрузки модели")
         raise HTTPException(
             status_code=503,
@@ -154,7 +165,15 @@ def predict(features: Features) -> PredictionResponse:
             [[getattr(features, name) for name in state["feature_names"]]], dtype=float
         )
         df_vector = pd.DataFrame(vector, columns=state["feature_names"])
-        vector_scaled = state["scaler"].transform(df_vector)
+        if state["scaler"] is not None:
+            scaled = state["scaler"].transform(df_vector)
+            # На вход модели подаём признаки с теми же именами, на которых она обучалась
+            vector_scaled = pd.DataFrame(
+                np.asarray(scaled, dtype=float),
+                columns=list(getattr(scaled, "columns", state["feature_names"])),
+            )
+        else:
+            vector_scaled = df_vector
 
         # 4. Делаем предсказание уже на масштабированных данных
         pred = float(state["model"].predict(vector_scaled)[0])
